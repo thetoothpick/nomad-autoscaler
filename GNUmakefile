@@ -224,6 +224,12 @@ bin/plugins/ibmcloud-ig:
 	@cd ./plugins/builtin/target/ibmcloud-ig && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ../../../../$@
 	@echo "==> Done"
 
+bin/plugins/json:
+	@echo "==> Building $@..."
+	@mkdir -p $$(dirname $@)
+	@cd ./plugins/builtin/apm/json && go build -o ../../../../$@
+	@echo "==> Done"
+
 .PHONY: plugins
 plugins: \
 	bin/plugins/nomad-apm \
@@ -236,6 +242,7 @@ plugins: \
 	bin/plugins/aws-asg \
 	bin/plugins/datadog \
 	bin/plugins/ibmcloud-ig \
+	bin/plugins/json \
 	bin/plugins/azure-vmss \
 	bin/plugins/gce-mig
 
