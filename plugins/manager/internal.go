@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/nomad-autoscaler/plugins"
 	datadog "github.com/hashicorp/nomad-autoscaler/plugins/builtin/apm/datadog/plugin"
 	influxdb "github.com/hashicorp/nomad-autoscaler/plugins/builtin/apm/influxdb/plugin"
+	jsonAPM "github.com/hashicorp/nomad-autoscaler/plugins/builtin/apm/json/plugin"
 	nomadAPM "github.com/hashicorp/nomad-autoscaler/plugins/builtin/apm/nomad/plugin"
 	prometheus "github.com/hashicorp/nomad-autoscaler/plugins/builtin/apm/prometheus/plugin"
 	fixedValue "github.com/hashicorp/nomad-autoscaler/plugins/builtin/strategy/fixed-value/plugin"
@@ -70,6 +71,9 @@ func (pm *PluginManager) loadInternalPlugin(cfg *config.Plugin, pluginType strin
 	case plugins.InternalTargetIBMIG:
 		info.factory = ibmcloudIG.PluginConfig.Factory
 		info.driver = "ibmcloud-ig"
+	case plugins.InternalAPMJSON:
+		info.factory = jsonAPM.PluginConfig.Factory
+		info.driver = "json"
 	default:
 		pm.logger.Error("unsupported internal plugin", "plugin", cfg.Driver)
 		return
@@ -118,7 +122,8 @@ func (pm *PluginManager) useInternal(plugin string) bool {
 		plugins.InternalTargetGCEMIG,
 		plugins.InternalTargetIBMIG,
 		plugins.InternalAPMDatadog,
-		plugins.InternalAPMInfluxDB:
+		plugins.InternalAPMInfluxDB,
+		plugins.InternalAPMJSON:
 		return true
 	default:
 		return false

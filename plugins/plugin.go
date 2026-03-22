@@ -60,6 +60,9 @@ const (
 	// InternalTargetIBMIG is the IBMCloud Instance Group target
 	// plugin.
 	InternalTargetIBMIG = "ibmcloud-ig"
+
+	// InternalAPMJSON is the JSON APM plugin name.
+	InternalAPMJSON = "json"
 )
 
 // ConfigKeyNomadConfigInherit is a generic plugin config map key that supports
