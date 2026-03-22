@@ -24,12 +24,28 @@ func TestAPMPlugin_SetConfig(t *testing.T) {
 		{
 			name:         "no required config parameters set",
 			inputConfig:  map[string]string{},
-			expectOutput: `"address" config value cannot be empty`,
+			expectOutput: `"url" config value cannot be empty`,
+		},
+		{
+			name: "CA certificate set to invalid path",
+			inputConfig: map[string]string{
+				configKeyUrl:    "http://127.0.0.1:3000/api/v1/test",
+				configKeyCACert: "invalid/certificate.crt",
+			},
+			expectOutput: `failed to parse TLS configuration: failed to load CA certificate invalid/certificate.crt: open invalid/certificate.crt: no such file or directory`,
 		},
 		{
 			name: "required and valid config parameters set",
 			inputConfig: map[string]string{
-				"address": "http://127.0.0.1:9090",
+				configKeyUrl: "http://127.0.0.1:3000/api/v1/test",
+			},
+			expectOutput: "",
+		},
+		{
+			name: "valid CA parameter set",
+			inputConfig: map[string]string{
+				configKeyUrl:    "http://127.0.0.1:3000/api/v1/test",
+				configKeyCACert: "./test-fixtures/ca.crt",
 			},
 			expectOutput: "",
 		},
@@ -131,7 +147,7 @@ func TestAPMPlugin_Query(t *testing.T) {
 			if tc.pluginConfig == nil {
 				tc.pluginConfig = make(map[string]string)
 			}
-			tc.pluginConfig[configKeyAddress] = srv.URL
+			tc.pluginConfig[configKeyUrl] = srv.URL
 
 			plugin := NewJSONPlugin(hclog.NewNullLogger())
 			err := plugin.SetConfig(tc.pluginConfig)

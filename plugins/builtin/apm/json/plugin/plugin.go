@@ -27,8 +27,8 @@ const (
 	// pluginName is the name of the plugin
 	pluginName = "json"
 
-	// configKeyAddress is the configuration key for the URL.
-	configKeyAddress = "address"
+	// configKeyUrl is the configuration key for the URL.
+	configKeyUrl = "url"
 
 	// configKeyMethod is the configuration key for the HTTP method.
 	configKeyMethod = "method"
@@ -79,9 +79,9 @@ func NewJSONPlugin(log hclog.Logger) apm.APM {
 func (a *APMPlugin) SetConfig(config map[string]string) error {
 	a.config = config
 
-	addr, ok := a.config[configKeyAddress]
-	if !ok || addr == "" {
-		return fmt.Errorf("%q config value cannot be empty", configKeyAddress)
+	url, ok := a.config[configKeyUrl]
+	if !ok || url == "" {
+		return fmt.Errorf("%q config value cannot be empty", configKeyUrl)
 	}
 
 	tlsConfig, err := generateTLSConfig(config)
@@ -128,7 +128,7 @@ func (a *APMPlugin) QueryMultiple(q string, r sdk.TimeRange) ([]sdk.TimestampedM
 		method = http.MethodGet
 	}
 
-	req, err := http.NewRequestWithContext(context.Background(), method, a.config[configKeyAddress], nil)
+	req, err := http.NewRequestWithContext(context.Background(), method, a.config[configKeyUrl], nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %v", err)
 	}
@@ -144,7 +144,7 @@ func (a *APMPlugin) QueryMultiple(q string, r sdk.TimeRange) ([]sdk.TimestampedM
 	// Add basic auth
 	user := a.config[configKeyBasicAuthUser]
 	pass := a.config[configKeyBasicAuthPassword]
-	if user != "" || pass != "" {
+	if (user != "" || pass != "") && req.Header.Get("Authorization") == "" {
 		req.SetBasicAuth(user, pass)
 	}
 
@@ -201,7 +201,7 @@ func generateTLSConfig(config map[string]string) (*tls.Config, error) {
 
 		block, _ := pem.Decode(caCert)
 		if block == nil {
-			return nil, fmt.Errorf("failed to parse CA certificate %s", caCertPath)
+			return nil, fmt.Errorf("failed to decode CA certificate %s", caCertPath)
 		}
 
 		cert, err := x509.ParseCertificate(block.Bytes)
